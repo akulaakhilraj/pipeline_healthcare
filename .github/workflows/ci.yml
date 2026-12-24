@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: pytest -q
+      # rule-based diagnosis must keep finding the right root cause for every demo incident
+      - run: |
+          pipeline-doctor demo /tmp/demo
+          pipeline-doctor --project /tmp/demo eval --incidents eval/incidents.yml | tee eval.json
+          python -c "import json,sys; r=json.load(open('eval.json')); sys.exit(r['correct'] != r['incidents'])"
+
+  real-dbt-data:
+    # recreate the ten jaffle_shop incidents with real dbt and fail if a diagnosis regresses
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e . dbt-duckdb
+      - run: bash scripts/jaffle_shop_incidents.sh "$RUNNER_TEMP/jaffle"
+      - run: |
+          for set in incidents:jaffle_shop_incidents holdout:jaffle_shop_holdout; do
+            pipeline-doctor eval --projects-root "$RUNNER_TEMP/jaffle/${set%%:*}-projects" --incidents "eval/${set##*:}.yml" > score.json
+            python -c "import json,sys; r=json.load(open('score.json')); print(r['correct'], '/', r['incidents']); sys.exit(r['correct'] != r['incidents'])"
+          done
