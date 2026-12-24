@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pipeline-doctor"
+version = "0.1.0"
+description = "Find out why a data pipeline failed: root-cause analysis with evidence, an MCP server and a Claude agent."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["duckdb>=1.0", "pyyaml>=6.0", "mcp>=2.0", "anthropic>=0.40"]
+keywords = ["data-engineering", "data-quality", "mcp", "llm-agent", "dbt", "airflow", "duckdb"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+pipeline-doctor = "pipeline_doctor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+line-length = 150
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
