@@ -1,0 +1,19 @@
+# Five more real incidents on jaffle_shop_duckdb, created AFTER the diagnosis code was
+# changed for the first five. Expected answers written before running anything on them.
+# The code was not tuned on these: this file measures whether the fixes generalize.
+h1_customer_column_renamed:
+  category: schema_change
+  must_mention: [raw_customers, first_name, firstname]
+h2_duplicate_customers:
+  category: unique_failure
+  must_mention: [raw_customers, "5"]
+h3_null_payment_ids:
+  category: not_null_failure
+  must_mention: [raw_payments.id, "3"]
+h4_new_payment_method:
+  # 'paypal' is a new value, not a typo: a correct answer must not call it one
+  category: accepted_values_failure
+  must_mention: [raw_payments, payment_method, paypal]
+h5_customer_deleted:
+  category: relationships_failure
+  must_mention: [raw_orders, user_id, raw_customers]

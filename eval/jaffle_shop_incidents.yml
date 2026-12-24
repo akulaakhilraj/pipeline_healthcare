@@ -1,0 +1,21 @@
+# Expected answers for five real incidents created on dbt-labs/jaffle_shop_duckdb
+# (see docs/real-data.md for exactly how each one was made).
+# Written before running the diagnosis on them. `must_mention` are facts a correct
+# root cause has to contain: the table and column where the problem STARTS (not the
+# dbt model where the test happened to fail) and the concrete bad value or count.
+01_schema_change:
+  category: schema_change
+  must_mention: [raw_payments, amount, amount_cents]
+02_duplicates:
+  category: unique_failure
+  must_mention: [raw_orders, "20"]
+03_null_keys:
+  category: not_null_failure
+  must_mention: [raw_orders, user_id, "10"]
+04_bad_values:
+  category: accepted_values_failure
+  must_mention: [raw_orders, status, shippped]
+05_orphans:
+  # six tests fail here; one root cause explains all of them
+  category: relationships_failure
+  must_mention: [raw_orders, user_id, "9999"]
